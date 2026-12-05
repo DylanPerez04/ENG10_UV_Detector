@@ -6,7 +6,7 @@ import neopixel  # NEW: needed to drive the button's built-in RGB LED on A1
 from adafruit_circuitplayground import cp
 from time import sleep
 
-debug = False
+debug = cp.switch
 
 skin_type_index = 0  # Fitzpatrick skin type, 1 to 6
 
@@ -22,7 +22,7 @@ cp.pixels.fill((0, 0, 0))
 
 # NEW: The button's RGB LED data input (DIN) is on A1. It is a single
 # NeoPixel-style LED, so we make a 1-pixel strip on that pin.
-button_led = neopixel.NeoPixel(board.A1, 1, brightness=1, auto_write=True)
+#button_led = neopixel.NeoPixel(board.A1, 1, brightness=1, auto_write=True)
 
 # NEW: The button's switch contact (DOUT) is on A2, read as a digital input.
 button_switch = digitalio.DigitalInOut(board.A2)
@@ -76,8 +76,8 @@ def wait_and_watch(seconds):
 
 
 # NEW: Sets the button's LED to the color for the current skin type.
-def update_button_color():
-    button_led[0] = skin_colors[skin_type_index]
+# def update_button_color():
+#    button_led[0] = skin_colors[skin_type_index]
 
 
 def read_uv_index():
@@ -103,7 +103,10 @@ def read_uv_index():
     """
     voltage = (average * 3.3 / 65535) * 1000  # voltage from 16-bit converted ADC (mV)
     if debug:
-        print(f"voltage = {voltage}mV")
+        voltage *= 9
+
+    print(f"voltage = {voltage}mV")
+
     # Adjust for altitude
     return get_uv_index(voltage) * altitude_multiplier
 
@@ -142,7 +145,7 @@ def show_skin_type():
     cp.pixels[7] = skin_colors[skin_type_index]
     for i in range(skin_type_index + 1):
         cp.pixels[i] = (0, 0, 255)
-    update_button_color()  # NEW: the button LED changes to match the new skin type
+    # update_button_color()  # NEW: the button LED changes to match the new skin type
     wait_and_watch(
         1
     )  # CHANGED: was sleep(1). Same 1 second pause, but the button is still watched
@@ -200,6 +203,8 @@ time_alarm_activated = None
 
 # Loop Section
 while True:
+    debug = cp.switch
+
     # NEW: Grab any press the button detected since the last loop, then clear it.
     # One press gets one job: mute if the alarm is sounding, otherwise change skin.
     ext_pressed = button_event
@@ -230,10 +235,10 @@ while True:
         if muted:
             cp.pixels[9] = (0, 0, 255)
     # Read UV (slide switch = demo mode with simulated sun)
-    if cp.switch:
-        uvi = 8
-    else:
-        uvi = read_uv_index()  # accumulate the average of the uvi read
+    #if cp.switch:
+    #    uvi = 8
+    uvi = read_uv_index()  # accumulate the average of the uvi read
+    print(f"uvi = {uvi}");
     # Reset the count after a long time in the shade
 
     # Using manufacturer error margin, check if uvi is negative
@@ -249,12 +254,15 @@ while True:
     dose = 0
     if uvi > 0:
         dose = 1 / (((0.667 * med_values[skin_type_index]) / uvi) * 60 * (1 / dt))
-    if cp.switch:
+
+    if debug:
         acc_exp += dose * 100  # For testing and debugging purposes only
     else:
         acc_exp += dose
+
     if debug:
         print(f"accumulated_exposure = {acc_exp}")
+
     if acc_exp < 1:
         show_progress(acc_exp)
     elif acc_exp >= 1:
