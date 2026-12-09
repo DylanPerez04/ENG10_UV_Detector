@@ -9,10 +9,10 @@ read -p "Enter drive letter: " letter
 
 sudo cd ~
 sudo mkdir -p ~/mnt/$folder/
-sudo mount -t drvfs D: /mnt/$folder/
+sudo mount -t drvfs $letter$: /mnt/$folder/
 mkdir -p ~/circuitpy-git 
 git --git-dir=$HOME/circuitpy-git --work-tree=/mnt/$folder init
-echo 'alias cpgit="git --git-dir=$HOME/circuitpy-git --work-tree=/mnt/d"' >> ~/.bashrc 
+echo 'alias cpgit="git --git-dir=$HOME/circuitpy-git --work-tree=/mnt/$folder"' >> ~/.bashrc 
 source ~/.bashrc
 cpgit remote add origin https://github.com/DylanPerez04/ENG10_UV_Detector.git
 
